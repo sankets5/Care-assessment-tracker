@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Care Assessment Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background-color: #ecf0f1;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            border-radius: 8px 8px 0 0;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .tab:hover {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .card .number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .card.warning .number {
+            color: #e74c3c;
+        }
+
+        .card.info .number {
+            color: #3498db;
+        }
+
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-section h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        button {
+            background-color: #3498db;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        th {
+            background-color: #34495e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-completed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-partial {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-overdue {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin-right: 5px;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .delay-info {
+            color: #e74c3c;
+            font-size: 12px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Care Assessment Tracker</h1>
+            <p class="subtitle">Track assessments, reviews, and write-ups efficiently</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('dashboard')">Dashboard</button>
+            <button class="tab" onclick="showTab('add')">Add Service User</button>
+            <button class="tab" onclick="showTab('manage')">Manage Assessments</button>
+            <button class="tab" onclick="showTab('writeups')">Write-up Status</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label>View Period:</label>
+                    <select id="periodFilter" onchange="toggleCustomRange()">
+                        <option value="7">Weekly (7 Days)</option>
+                        <option value="30">Monthly (30 Days)</option>
+                        <option value="90">3 Monthly (90 Days)</option>
+                        <option value="180">6 Monthly (180 Days)</option>
+                        <option value="365">Yearly (365 Days)</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                    <div id="customRangeInputs" style="display: none;">
+                        <label>From:</label>
+                        <input type="date" id="customFromDate">
+                        <label>To:</label>
+                        <input type="date" id="customToDate">
+                        <button onclick="updateDashboard()">Apply</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard">
+                <div class="card warning">
+                    <h3>Due Assessments</h3>
+                    <div class="number" id="dueAssessments">0</div>
+                </div>
+                <div class="card warning">
+                    <h3>Due Reviews</h3>
+                    <div class="number" id="dueReviews">0</div>
+                </div>
+                <div class="card warning">
+                    <h3>Due Reassessments</h3>
+                    <div class="number" id="dueReassessments">0</div>
+                </div>
+                <div class="card info">
+                    <h3>Pending Write-ups</h3>
+                    <div class="number" id="pendingWriteups">0</div>
+                </div>
+                <div class="card info">
+                    <h3>Partial Completions</h3>
+                    <div class="number" id="partialCompletions">0</div>
+                </div>
+                <div class="card">
+                    <h3>Total Service Users</h3>
+                    <div class="number" id="totalUsers">0</div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2>Upcoming Due Items</h2>
+                <table id="upcomingTable">
+                    <thead>
+                        <tr>
+                            <th>Service User</th>
+                            <th>Type</th>
+                            <th>Due Date</th>
+                            <th>Days Until Due</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Add Service User Tab -->
+        <div id="add" class="tab-content">
+            <div class="form-section">
+                <h2>Add New Service User</h2>
+                <form id="serviceUserForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Service User Name *</label>
+                            <input type="text" id="userName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Package Start Date *</label>
+                            <input type="date" id="packageStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Postcode *</label>
+                            <input type="text" id="postcode" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Medication Status *</label>
+                            <select id="medicationStatus" required>
+                                <option value="">Select...</option>
+                                <option value="Prompt">Prompt</option>
+                                <option value="Self-administer">Self-administer</option>
+                                <option value="Administer">Administer</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit">Add Service User</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Manage Assessments Tab -->
+        <div id="manage" class="tab-content">
+            <div class="form-section">
+                <h2>All Service Users</h2>
+                <table id="usersTable">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Postcode</th>
+                            <th>Package Start</th>
+                            <th>Medication Status</th>
+                            <th>Next Assessment</th>
+                            <th>Next Review</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Write-ups Tab -->
+        <div id="writeups" class="tab-content">
+            <div class="form-section">
+                <h2>Write-up Status Tracker</h2>
+                <table id="writeupsTable">
+                    <thead>
+                        <tr>
+                            <th>Service User</th>
+                            <th>Assessment Type</th>
+                            <th>Scheduled Date</th>
+                            <th>Visit Date</th>
+                            <th>Write-up Date</th>
+                            <th>Days Delayed</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Assessment Modal -->
+    <div id="assessmentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle">Update Assessment</h2>
+            <form id="updateAssessmentForm">
+                <input type="hidden" id="updateUserId">
+                <input type="hidden" id="updateAssessmentType">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Scheduled Date</label>
+                        <input type="date" id="updateScheduledDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Visit Date</label>
+                        <input type="date" id="updateVisitDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Write-up Completion Date</label>
+                        <input type="date" id="updateWriteupDate">
+                    </div>
+                </div>
+                
+                <button type="submit">Save Update</button>
+                <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let serviceUsers = JSON.parse(localStorage.getItem('serviceUsers') || '[]');
+        let assessments = JSON.parse(localStorage.getItem('assessments') || '[]');
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'dashboard') updateDashboard();
+            if (tabName === 'manage') loadUsersTable();
+            if (tabName === 'writeups') loadWriteupsTable();
+        }
+
+        document.getElementById('serviceUserForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const user = {
+                id: Date.now(),
+                name: document.getElementById('userName').value,
+                packageStartDate: document.getElementById('packageStartDate').value,
+                postcode: document.getElementById('postcode').value,
+                medicationStatus: document.getElementById('medicationStatus').value
+            };
+
+            serviceUsers.push(user);
+            localStorage.setItem('serviceUsers', JSON.stringify(serviceUsers));
+
+            // Create initial assessment
+            const initialAssessment = {
+                id: Date.now(),
+                userId: user.id,
+                type: 'Initial Assessment',
+                scheduledDate: user.packageStartDate,
+                visitDate: null,
+                writeupDate: null,
+                status: 'pending'
+            };
+            assessments.push(initialAssessment);
+
+            // Schedule first review (3 months)
+            const firstReview = new Date(user.packageStartDate);
+            firstReview.setMonth(firstReview.getMonth() + 3);
+            assessments.push({
+                id: Date.now() + 1,
+                userId: user.id,
+                type: 'Review',
+                scheduledDate: firstReview.toISOString().split('T')[0],
+                visitDate: null,
+                writeupDate: null,
+                status: 'pending'
+            });
+
+            // Schedule reassessment (12 months)
+            const reassessment = new Date(user.packageStartDate);
+            reassessment.setMonth(reassessment.getMonth() + 12);
+            assessments.push({
+                id: Date.now() + 2,
+                userId: user.id,
+                type: 'Reassessment',
+                scheduledDate: reassessment.toISOString().split('T')[0],
+                visitDate: null,
+                writeupDate: null,
+                status: 'pending'
+            });
+
+            localStorage.setItem('assessments', JSON.stringify(assessments));
+
+            alert('Service user added successfully!');
+            this.reset();
+            updateDashboard();
+        });
+
+        function updateDashboard() {
+            const period = parseInt(document.getElementById('periodFilter').value);
+            const today = new Date();
+            const futureDate = new Date();
+            futureDate.setDate(today.getDate() + period);
+
+            const dueItems = assessments.filter(a => {
+                const schedDate = new Date(a.scheduledDate);
+                return schedDate >= today && schedDate <= futureDate && a.status !== 'completed';
+            });
+
+            document.getElementById('dueAssessments').textContent = 
+                dueItems.filter(a => a.type === 'Initial Assessment').length;
+            document.getElementById('dueReviews').textContent = 
+                dueItems.filter(a => a.type === 'Review').length;
+            document.getElementById('dueReassessments').textContent = 
+                dueItems.filter(a => a.type === 'Reassessment').length;
+
+            const pendingWriteups = assessments.filter(a => 
+                a.visitDate && !a.writeupDate
+            ).length;
+            document.getElementById('pendingWriteups').textContent = pendingWriteups;
+
+            const partialCompletions = assessments.filter(a => 
+                a.visitDate && !a.writeupDate
+            ).length;
+            document.getElementById('partialCompletions').textContent = partialCompletions;
+
+            document.getElementById('totalUsers').textContent = serviceUsers.length;
+
+            loadUpcomingTable(dueItems);
+        }
+
+        function loadUpcomingTable(items) {
+            const tbody = document.querySelector('#upcomingTable tbody');
+            tbody.innerHTML = '';
+
+            items.sort((a, b) => new Date(a.scheduledDate) - new Date(b.scheduledDate));
+
+            items.forEach(item => {
+                const user = serviceUsers.find(u => u.id === item.userId);
+                if (!user) return;
+
+                const today = new Date();
+                const schedDate = new Date(item.scheduledDate);
+                const daysUntil = Math.ceil((schedDate - today) / (1000 * 60 * 60 * 24));
+
+                const status = item.writeupDate ? 'completed' : 
+                              item.visitDate ? 'partial' : 
+                              daysUntil < 0 ? 'overdue' : 'pending';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${item.type}</td>
+                    <td>${new Date(item.scheduledDate).toLocaleDateString()}</td>
+                    <td>${daysUntil} days</td>
+                    <td><span class="status-badge status-${status}">${status.toUpperCase()}</span></td>
+                    <td>
+                        <button class="action-btn" onclick="openUpdateModal(${item.id})">Update</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function loadUsersTable() {
+            const tbody = document.querySelector('#usersTable tbody');
+            tbody.innerHTML = '';
+
+            serviceUsers.forEach(user => {
+                const userAssessments = assessments.filter(a => a.userId === user.id);
+                const nextAssessment = userAssessments.find(a => 
+                    a.type === 'Initial Assessment' && a.status !== 'completed'
+                );
+                const nextReview = userAssessments.find(a => 
+                    a.type === 'Review' && a.status !== 'completed'
+                );
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${user.postcode}</td>
+                    <td>${new Date(user.packageStartDate).toLocaleDateString()}</td>
+                    <td>${user.medicationStatus}</td>
+                    <td>${nextAssessment ? new Date(nextAssessment.scheduledDate).toLocaleDateString() : 'N/A'}</td>
+                    <td>${nextReview ? new Date(nextReview.scheduledDate).toLocaleDateString() : 'N/A'}</td>
+                    <td>
+                        <button class="action-btn" onclick="viewUserDetails(${user.id})">View Details</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function loadWriteupsTable() {
+            const tbody = document.querySelector('#writeupsTable tbody');
+            tbody.innerHTML = '';
+
+            assessments.forEach(item => {
+                const user = serviceUsers.find(u => u.id === item.userId);
+                if (!user || !item.scheduledDate) return;
+
+                let daysDelayed = '';
+                if (item.visitDate && item.writeupDate) {
+                    const visitDate = new Date(item.visitDate);
+                    const writeupDate = new Date(item.writeupDate);
+                    daysDelayed = Math.ceil((writeupDate - visitDate) / (1000 * 60 * 60 * 24));
+                }
+
+                const status = item.writeupDate ? 'completed' : 
+                              item.visitDate ? 'partial' : 'pending';
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.name}</td>
+                    <td>${item.type}</td>
+                    <td>${item.scheduledDate ? new Date(item.scheduledDate).toLocaleDateString() : '-'}</td>
+                    <td>${item.visitDate ? new Date(item.visitDate).toLocaleDateString() : '-'}</td>
+                    <td>${item.writeupDate ? new Date(item.writeupDate).toLocaleDateString() : '-'}</td>
+                    <td>${daysDelayed ? `<span class="delay-info">${daysDelayed} days</span>` : '-'}</td>
+                    <td><span class="status-badge status-${status}">${status.toUpperCase()}</span></td>
+                    <td>
+                        <button class="action-btn" onclick="openUpdateModal(${item.id})">Update</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function openUpdateModal(assessmentId) {
+            const assessment = assessments.find(a => a.id === assessmentId);
+            const user = serviceUsers.find(u => u.id === assessment.userId);
+
+            document.getElementById('modalTitle').textContent = 
+                `Update ${assessment.type} - ${user.name}`;
+            document.getElementById('updateUserId').value = assessment.userId;
+            document.getElementById('updateAssessmentType').value = assessment.type;
+            document.getElementById('updateScheduledDate').value = assessment.scheduledDate || '';
+            document.getElementById('updateVisitDate').value = assessment.visitDate || '';
+            document.getElementById('updateWriteupDate').value = assessment.writeupDate || '';
+
+            document.getElementById('assessmentModal').style.display = 'block';
+
+            document.getElementById('updateAssessmentForm').onsubmit = function(e) {
+                e.preventDefault();
+                assessment.scheduledDate = document.getElementById('updateScheduledDate').value;
+                assessment.visitDate = document.getElementById('updateVisitDate').value;
+                assessment.writeupDate = document.getElementById('updateWriteupDate').value;
+                
+                if (assessment.writeupDate) {
+                    assessment.status = 'completed';
+                } else if (assessment.visitDate) {
+                    assessment.status = 'partial';
+                }
+
+                localStorage.setItem('assessments', JSON.stringify(assessments));
+                closeModal();
+                updateDashboard();
+                loadWriteupsTable();
+                alert('Assessment updated successfully!');
+            };
+        }
+
+        function closeModal() {
+            document.getElementById('assessmentModal').style.display = 'none';
+        }
+
+        function viewUserDetails(userId) {
+            const user = serviceUsers.find(u => u.id === userId);
+            const userAssessments = assessments.filter(a => a.userId === userId);
+            alert(`Service User: ${user.name}\nTotal Assessments: ${userAssessments.length}\nCompleted: ${userAssessments.filter(a => a.status === 'completed').length}`);
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('assessmentModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+
+        updateDashboard();
+    </script>
+</body>
+</html>
